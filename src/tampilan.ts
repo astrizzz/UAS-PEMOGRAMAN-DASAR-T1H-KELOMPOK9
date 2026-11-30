@@ -73,3 +73,30 @@ export function tampilkanMenu(): void {
 export function belumTersedia(fitur: string): void {
   console.log(`\nFitur ${fitur} belum tersedia (dikerjakan pada progress berikutnya).`);
 }
+// Membaca teks; mengulang sampai tidak kosong (validasi input kosong)
+export async function bacaTeks(pertanyaan: string): Promise<string> {
+  while (true) {
+    const teks = (await tanya(pertanyaan)).trim();
+    if (teks === '') {
+      console.log('  [!] Input tidak boleh kosong.');
+      continue;
+    }
+    return teks;
+  }
+}
+
+// Membaca angka bulat >= 0; menolak kosong, NaN, negatif, dan desimal
+export async function bacaAngka(pertanyaan: string): Promise<number> {
+  while (true) {
+    const angka = Number(await bacaTeks(pertanyaan)); // cek kosong dulu
+    if (Number.isNaN(angka)) {
+      console.log('  [!] Input harus berupa angka yang valid.');
+    } else if (angka < 0) {
+      console.log('  [!] Angka tidak boleh negatif.');
+    } else if (!Number.isInteger(angka)) {
+      console.log('  [!] Angka harus bilangan bulat.');
+    } else {
+      return angka;
+    }
+  }
+}
