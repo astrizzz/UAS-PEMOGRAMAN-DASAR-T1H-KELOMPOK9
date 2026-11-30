@@ -7,9 +7,9 @@ export const dataStok: StokBuku = {
   teknologi: 6,
 };
 
-// Mengecek apakah stok cukup untuk jumlah yang diminta
+// Mengecek apakah stok cukup; jumlah harus lebih dari 0 (operator logika &&)
 export function cekStokCukup(kategori: KategoriBuku, jumlah: number): boolean {
-  return dataStok[kategori] >= jumlah;
+  return jumlah > 0 && dataStok [kategori] >= jumlah;
 }
 
 // Mengurangi stok kategori setelah peminjaman berhasil (operator compound -=)
