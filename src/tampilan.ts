@@ -65,7 +65,7 @@ export function tampilkanMenu(): void {
   console.log('2. Lihat semua peminjaman (Read)');
   console.log('3. Ubah peminjaman (Update)');
   console.log('4. Hapus peminjaman (Delete)');
-  console.log('5. Cari peminjaman (Search)');
+  console.log('5. Cari detail peminjaman by ID (Search)');
   console.log('0. Keluar');
 }
 
@@ -99,4 +99,23 @@ export async function bacaAngka(pertanyaan: string): Promise<number> {
       return angka;
     }
   }
+}
+
+export function tampilDetailData(data: Peminjaman | undefined, idDicari: number): void {
+  console.log('\n========================================');
+  console.log(`       DETAIL PEMINJAMAN (ID: ${idDicari})       `);
+  console.log('========================================');
+
+  if (!data) {
+    console.log(`Peringatan: Data peminjaman dengan ID ${idDicari} tidak ditemukan!`);
+    return;
+  }
+
+  console.log(`ID Peminjaman   : ${data.id}`);
+  console.log(`Nama Peminjam   : ${data.nama}`);
+  console.log(`Status Anggota  : ${data.statusAktif ? 'Aktif' : 'Tidak Aktif'}`);
+  console.log(`Jenis Anggota   : ${data.jenisAnggota}`);
+  console.log(`Kategori Buku   : ${data.kategori}`);
+  console.log(`Jumlah Buku     : ${data.jumlah} eksemplar`);
+  console.log(`Lama Pinjam     : ${data.lamaPinjam} hari`);
 }
