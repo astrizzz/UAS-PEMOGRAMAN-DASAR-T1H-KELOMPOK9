@@ -1,5 +1,5 @@
-import { tanya, tutupInput, tampilSemuaData, tampilkanMenu, belumTersedia } from './tampilan';
-import { daftarPeminjaman, tambahPeminjaman, hitungTotalBuku, hitungRataRataBuku } from './peminjaman';
+import { tanya, tutupInput, tampilSemuaData, tampilkanMenu, belumTersedia, tampilDetailData } from './tampilan';
+import { daftarPeminjaman, tambahPeminjaman, hitungTotalBuku, hitungRataRataBuku, cariDetailPeminjamanById } from './peminjaman';
 import { dataStok } from './stok';
 
 // Menu utama berulang sampai pengguna memilih keluar (while + switch)
@@ -28,9 +28,18 @@ async function menuUtama(): Promise<void> {
       case '4':
         belumTersedia('Hapus peminjaman');
         break;
-      case '5':
-        belumTersedia('Cari peminjaman');
+      case '5': {
+        const inputId = (await tanya('Masukkan ID peminjaman yang dicari: ')).trim();
+        const idNumber = Number(inputId);
+
+        if (isNaN(idNumber)) {
+          console.log('ID harus berupa angka!');
+        } else {
+          const hasilCari = cariDetailPeminjamanById(idNumber);
+          tampilDetailData(hasilCari, idNumber);
+        }
         break;
+      }
       case '0':
         console.log('\nTerima kasih. Program selesai.');
         jalan = false; // hentikan perulangan menu

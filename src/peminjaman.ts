@@ -177,3 +177,7 @@ export async function tambahPeminjaman(): Promise<void> {
     console.log('\nPeminjaman gagal: Keanggotaan tidak aktif!');
   }
 }
+
+export function cariDetailPeminjamanById(idDicari: number): Peminjaman | undefined {
+  return daftarPeminjaman.find((item) => item.id === idDicari);
+}
