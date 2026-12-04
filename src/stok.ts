@@ -26,3 +26,7 @@ export function tampilkanPeringatanStok(kategori: KategoriBuku): void {
     console.log(`Info: Stok buku ${kategori} mulai menipis (sisa kurang dari 3).`);
   }
 }
+// Mengembalikan stok saat peminjaman diubah atau dihapus (operator compound +=)
+export function tambahStok(kategori: KategoriBuku, jumlah: number): void {
+  dataStok[kategori] += jumlah;
+}
