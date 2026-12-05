@@ -1,5 +1,5 @@
-import { tanya, cetakNota } from './tampilan';
-import { dataStok, cekStokCukup, kurangiStok, tampilkanPeringatanStok } from './stok';
+import { tanya, cetakNota, bacaAngka, bacaKonfirmasi, tampilDetailData } from './tampilan';
+import { dataStok, cekStokCukup, kurangiStok, tambahStok, tampilkanPeringatanStok } from './stok';
 
 // Tipe untuk kode kategori buku yang valid
 export type KategoriBuku = 'akademik' | 'novel' | 'teknologi';
@@ -180,4 +180,112 @@ export async function tambahPeminjaman(): Promise<void> {
 
 export function cariDetailPeminjamanById(idDicari: number): Peminjaman | undefined {
   return daftarPeminjaman.find((item) => item.id === idDicari);
+}
+
+// Fitur Update: ubah data berdasarkan ID (Enter = tidak diubah)
+export async function ubahPeminjaman(): Promise<void> {
+  if (daftarPeminjaman.length === 0) {
+    console.log('\nData peminjaman masih kosong.');
+    return;
+  }
+
+  const id = await bacaAngka('ID peminjaman yang diubah: ');
+  const data = cariDetailPeminjamanById(id);
+
+  if (!data) {
+    console.log(`\nData dengan ID ${id} tidak ditemukan.`);
+    return;
+  }
+
+  tampilDetailData(data, id); // tampilkan nilai lama
+  console.log('\nTekan Enter jika tidak ingin mengubah.');
+
+  // Input nama dan status baru
+  const nama = (await tanya(`Nama baru [${data.nama}]: `)).trim() || data.nama;
+  const status = (await tanya('Status (A = aktif / T = tidak): ')).trim().toLowerCase();
+  if (status !== '' && status !== 'a' && status !== 't') {
+    console.log('\nUpdate gagal: status harus A atau T.');
+    return;
+  }
+
+  // Input jenis anggota baru
+  const inputJenis = (await tanya(`Jenis 1. Mahasiswa 2. Umum 3. Dosen [${data.jenisAnggota}]: `)).trim();
+  const jenis = inputJenis === ''
+    ? [1, 2, 3].map(tentukanJenisAnggota).find((j) => j.jenis === data.jenisAnggota)
+    : tentukanJenisAnggota(Number(inputJenis));
+  if (!jenis || jenis.batas === 0) {
+    console.log('\nUpdate gagal: jenis anggota tidak valid.');
+    return;
+  }
+
+  // Input kategori baru
+  const inputKategori = (await tanya(`Kategori 1. Akademik 2. Novel 3. Teknologi [${data.kategori}]: `)).trim();
+  let kategori: KategoriBuku = data.kategori;
+  let lama = data.lamaPinjam;
+  if (inputKategori !== '') {
+    const hasil = tentukanKategori(Number(inputKategori));
+    if (hasil.kode === '') {
+      console.log('\nUpdate gagal: kategori tidak valid.');
+      return;
+    }
+    kategori = hasil.kode;
+    lama = hasil.lama;
+  }
+
+  // Input jumlah baru dan validasi batas pinjam
+  const inputJumlah = (await tanya(`Jumlah buku [${data.jumlah}]: `)).trim();
+  const jumlah = inputJumlah === '' ? data.jumlah : Number(inputJumlah);
+  if (!Number.isInteger(jumlah) || jumlah <= 0 || jumlah > jenis.batas) {
+    console.log(`\nUpdate gagal: jumlah harus bilangan bulat 1 sampai ${jenis.batas}.`);
+    return;
+  }
+
+  // Kembalikan stok lama, lalu ambil stok baru
+  tambahStok(data.kategori, data.jumlah);
+  if (!cekStokCukup(kategori, jumlah)) {
+    kurangiStok(data.kategori, data.jumlah); // batalkan pengembalian
+    console.log('\nUpdate gagal: stok tidak mencukupi.');
+    return;
+  }
+  kurangiStok(kategori, jumlah);
+
+  // Simpan perubahan
+  data.nama = nama;
+  if (status !== '') data.statusAktif = status === 'a';
+  data.jenisAnggota = jenis.jenis;
+  data.kategori = kategori;
+  data.jumlah = jumlah;
+  data.lamaPinjam = lama;
+
+  console.log('\nData berhasil diubah.');
+}
+
+// Fitur Delete: hapus data berdasarkan ID dengan konfirmasi Y/N
+export async function hapusPeminjaman(): Promise<void> {
+  if (daftarPeminjaman.length === 0) {
+    console.log('\nData peminjaman masih kosong.');
+    return;
+  }
+
+  const id = await bacaAngka('ID peminjaman yang dihapus: ');
+  const index = daftarPeminjaman.findIndex((item) => item.id === id);
+  const data = daftarPeminjaman[index];
+
+  if (!data) {
+    console.log(`\nData dengan ID ${id} tidak ditemukan.`);
+    return;
+  }
+
+  tampilDetailData(data, id);
+
+  // Minta konfirmasi sebelum menghapus
+  if (!(await bacaKonfirmasi('Yakin hapus data ini?'))) {
+    console.log('\nPenghapusan dibatalkan.');
+    return;
+  }
+
+  daftarPeminjaman.splice(index, 1);      // hapus 1 data dari array
+  tambahStok(data.kategori, data.jumlah); // stok buku dikembalikan
+
+  console.log('\nData berhasil dihapus.');
 }
