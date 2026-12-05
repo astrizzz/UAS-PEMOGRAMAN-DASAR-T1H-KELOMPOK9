@@ -119,3 +119,14 @@ export function tampilDetailData(data: Peminjaman | undefined, idDicari: number)
   console.log(`Jumlah Buku     : ${data.jumlah} eksemplar`);
   console.log(`Lama Pinjam     : ${data.lamaPinjam} hari`);
 }
+// Membaca konfirmasi Y/N; mengulang sampai jawabannya valid (true jika Y) 
+export async function bacaKonfirmasi(pertanyaan: string): Promise<boolean> {
+  while (true) {
+    const jawab = (await tanya('${pertanyaan} (Y/N): ')).trim().toLowerCase(); 
+    if (jawab === 'y' || jawab === 'n') {
+       return jawab === 'y';
+    }
+console.log(' [!] Jawab dengan Y atau N.');
+
+  }
+}
