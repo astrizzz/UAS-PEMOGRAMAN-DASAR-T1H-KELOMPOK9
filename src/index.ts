@@ -1,5 +1,5 @@
-import { tanya, tutupInput, tampilSemuaData, tampilkanMenu, belumTersedia, tampilDetailData } from './tampilan';
-import { daftarPeminjaman, tambahPeminjaman, hitungTotalBuku, hitungRataRataBuku, cariDetailPeminjamanById } from './peminjaman';
+import { tanya, tutupInput, tampilSemuaData, tampilkanMenu, tampilDetailData } from './tampilan';
+import { daftarPeminjaman, tambahPeminjaman, hitungTotalBuku, hitungRataRataBuku, cariDetailPeminjamanById, ubahPeminjaman, hapusPeminjaman } from './peminjaman';
 import { dataStok } from './stok';
 
 // Menu utama berulang sampai pengguna memilih keluar (while + switch)
@@ -22,11 +22,12 @@ async function menuUtama(): Promise<void> {
         );
         break;
       }
-      case '3':
-        belumTersedia('Ubah peminjaman');
+           case '3':
+        await ubahPeminjaman(); // fitur Update
         break;
+
       case '4':
-        belumTersedia('Hapus peminjaman');
+        await hapusPeminjaman(); // fitur Delete
         break;
       case '5': {
         const inputId = (await tanya('Masukkan ID peminjaman yang dicari: ')).trim();
