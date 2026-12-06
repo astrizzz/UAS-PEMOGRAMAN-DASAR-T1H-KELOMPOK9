@@ -66,6 +66,7 @@ export function tampilkanMenu(): void {
   console.log('3. Ubah peminjaman (Update)');
   console.log('4. Hapus peminjaman (Delete)');
   console.log('5. Cari detail peminjaman by ID (Search)');
+  console.log('6. Cari Peminjaman (Kata Kunci & Filter Status)');
   console.log('0. Keluar');
 }
 
@@ -128,5 +129,32 @@ export async function bacaKonfirmasi(pertanyaan: string): Promise<boolean> {
     }
 console.log(' [!] Jawab dengan Y atau N.');
 
+  }
+}
+
+
+export function tampilHasilSearch(hasil: Peminjaman[]): void {
+  console.log('\n========================================');
+  console.log('         HASIL PENCARIAN DATA');
+  console.log('========================================');
+
+  // Cek jika hasil pencarian kosong
+  if (hasil.length === 0) {
+    console.log('Data peminjaman tidak ditemukan sesuai kriteria tersebut.');
+    return;
+  }
+
+  // Tampilkan jumlah hasil yang ditemukan
+  console.log(`Ditemukan sebanyak ${hasil.length} data:\n`);
+
+  // Tampilkan daftar data yang cocok
+  let i = 0;
+  while (i < hasil.length) {
+    const item = hasil[i];
+    const status = item.statusAktif ? 'Aktif' : 'Selesai';
+    console.log(
+      `${i + 1}. [ID: ${item.id}] ${item.nama} - Buku: "${item.judulBuku}" (${status})`
+    );
+    i++;
   }
 }
