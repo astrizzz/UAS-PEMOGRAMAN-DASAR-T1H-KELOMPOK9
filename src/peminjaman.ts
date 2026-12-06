@@ -289,3 +289,33 @@ export async function hapusPeminjaman(): Promise<void> {
 
   console.log('\nData berhasil dihapus.');
 }
+
+// Fungsi Search: kata kunci nama (case-insensitive) + filter status
+export function cariPeminjamanFilter(
+  kataKunci: string,
+  filterStatus: string
+): Peminjaman[] {
+  const hasil: Peminjaman[] = [];
+  const keywordKecil = kataKunci.toLowerCase().trim();
+
+  for (const item of daftarPeminjaman) {
+    // Tingkat 1: Cek kecocokan kata kunci dengan nama peminjam
+    if (item.nama.toLowerCase().includes(keywordKecil)) {
+      // Tingkat 2: Cek pilihan filter status
+      if (filterStatus === '1') {
+        // Tingkat 3: Cek apakah statusnya Aktif (true)
+        if (item.statusAktif === true) {
+          hasil.push(item);
+        }
+      } else if (filterStatus === '2') {
+        if (item.statusAktif === false) {
+          hasil.push(item);
+        }
+      } else {
+        hasil.push(item);
+      }
+    }
+  }
+
+  return hasil;
+}
