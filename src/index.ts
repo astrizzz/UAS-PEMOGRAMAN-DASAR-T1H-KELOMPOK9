@@ -1,5 +1,5 @@
-import { tanya, tutupInput, tampilSemuaData, tampilkanMenu, tampilDetailData } from './tampilan';
-import { daftarPeminjaman, tambahPeminjaman, hitungTotalBuku, hitungRataRataBuku, cariDetailPeminjamanById, ubahPeminjaman, hapusPeminjaman } from './peminjaman';
+import { tanya, tutupInput, tampilSemuaData, tampilkanMenu, tampilDetailData, tampilHasilSearch } from './tampilan';
+import { daftarPeminjaman, tambahPeminjaman, hitungTotalBuku, hitungRataRataBuku, cariDetailPeminjamanById, ubahPeminjaman, hapusPeminjaman, cariPeminjamanFilter } from './peminjaman';
 import { dataStok } from './stok';
 
 // Menu utama berulang sampai pengguna memilih keluar (while + switch)
@@ -41,6 +41,15 @@ async function menuUtama(): Promise<void> {
         }
         break;
       }
+      case '6': {
+      const kataKunci = (await tanya('Masukkan kata kunci nama peminjam (kosongkan untuk semua): ')) || '';
+      console.log('Filter Status: [1] Aktif | [2] Selesai | [3] Semua');
+      const filterStatus = (await tanya('Pilih filter (1/2/3): ')) || '3';
+
+      const hasilPencarian = cariPeminjamanFilter(kataKunci, filterStatus);
+      tampilHasilSearch(hasilPencarian);
+      break;
+    }
       case '0':
         console.log('\nTerima kasih. Program selesai.');
         jalan = false; // hentikan perulangan menu
