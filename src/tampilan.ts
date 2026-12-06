@@ -151,9 +151,10 @@ export function tampilHasilSearch(hasil: Peminjaman[]): void {
   let i = 0;
   while (i < hasil.length) {
     const item = hasil[i];
+    if (!item) continue;
     const status = item.statusAktif ? 'Aktif' : 'Selesai';
     console.log(
-      `${i + 1}. [ID: ${item.id}] ${item.nama} - Buku: "${item.judulBuku}" (${status})`
+      `${i + 1}. [ID: ${item.id}] ${item.nama} - Kategori Buku: "${item.kategori}" (${status})`
     );
     i++;
   }
