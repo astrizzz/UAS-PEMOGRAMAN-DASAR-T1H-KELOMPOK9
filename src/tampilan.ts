@@ -123,7 +123,7 @@ export function tampilDetailData(data: Peminjaman | undefined, idDicari: number)
 // Membaca konfirmasi Y/N; mengulang sampai jawabannya valid (true jika Y) 
 export async function bacaKonfirmasi(pertanyaan: string): Promise<boolean> {
   while (true) {
-    const jawab = (await tanya('${pertanyaan} (Y/N): ')).trim().toLowerCase(); 
+    const jawab = (await tanya(`\n[?] ${pertanyaan} (Y/N): `)).trim().toLowerCase();
     if (jawab === 'y' || jawab === 'n') {
        return jawab === 'y';
     }
